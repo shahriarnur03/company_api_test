@@ -32,7 +32,11 @@ class CompanyService {
     try {
       final url = '${baseUrl}company';
       final uri = Uri.parse(url);
-      final response = await http.post(uri, body: company.toJson());
+      final response = await http.post(
+        uri,
+        body: jsonEncode(company.toMap()),
+        headers: {'Content-Type': 'application/json'},
+      );
       return response.statusCode == 201;
     } catch (e) {
       print("Error occurred: ${e.toString()}");
@@ -40,15 +44,31 @@ class CompanyService {
     }
   }
 
-  deleteAllCompany() {
-    try {} catch (e) {
+  Future<bool> deleteCompany(int id) async {
+    try {
+      final url = '${baseUrl}company/$id';
+      final uri = Uri.parse(url);
+      final response = await http.delete(uri);
+      return response.statusCode == 200;
+    } catch (e) {
       print("Error occurred: ${e.toString()}");
+      return false;
     }
   }
 
-  updateAllCompany() {
-    try {} catch (e) {
+  Future<bool> updateCompany(Company company) async {
+    try {
+      final url = '${baseUrl}company/${company.id}';
+      final uri = Uri.parse(url);
+      final response = await http.put(
+        uri,
+        body: jsonEncode(company.toMap()),
+        headers: {'Content-Type': 'application/json'},
+      );
+      return response.statusCode == 200;
+    } catch (e) {
       print("Error occurred: ${e.toString()}");
+      return false;
     }
   }
 }

@@ -1,18 +1,15 @@
-import 'dart:convert';
-
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 class Company {
-  int id;
-  String logo;
-  String name;
-  String phoneNumber;
-  String address;
+  int? id;
+  String? logo;
+  String? name;
+  String? phoneNumber;
+  String? address;
   Company({
-    required this.id,
-    required this.logo,
-    required this.name,
-    required this.phoneNumber,
-    required this.address,
+     this.id,
+     this.logo,
+    this.name,
+    this.phoneNumber,
+    this.address,
   });
 
   factory Company.fromMap(Map<String, dynamic> c) {
@@ -27,13 +24,10 @@ class Company {
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
-      'logo': logo,
       'name': name,
       'phone': phoneNumber,
       'address': address,
+      'logo': logo,
     };
   }
-
-  String toJson() => json.encode(toMap());
 }

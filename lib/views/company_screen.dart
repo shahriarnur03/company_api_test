@@ -28,33 +28,53 @@ class _CompanyScreenState extends State<CompanyScreen> {
   }
 
   // Function to handle edit action
-  void _editCompany(Company company) {
-    // Implement your edit functionality here
-    print('Edit company: ${company.name}');
+  void _editCompany(Company company) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CreateCompany(company: company),
+      ),
+    );
+    if (result == true) {
+      getAllCompany();
+    }
   }
 
   // Function to handle delete action
   void _deleteCompany(Company company) {
-    // Implement your delete functionality here
-    print('Delete company: ${company.name}');
+    if (company.id == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('This company cannot be deleted')),
+      );
+      return;
+    }
     // Show confirmation dialog before deleting
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text('Delete Company'),
-          content: Text('Are you sure you want to delete ${company.name}?'),
+          content: Text('Are you sure you want to delete ${company.name ?? 'this company'}?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text('Cancel'),
             ),
             TextButton(
-              onPressed: () {
-                // Implement actual deletion logic here
-                setState(() {
-                  companies.remove(company);
-                });
+              onPressed: () async {
+                final isDeleted = await companyService.deleteCompany(company.id!);
+                if (isDeleted) {
+                  setState(() {
+                    companies.remove(company);
+                  });
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Company deleted successfully')),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Failed to delete company')),
+                  );
+                }
                 Navigator.of(context).pop();
               },
               child: Text('Delete', style: TextStyle(color: Colors.red)),
@@ -70,19 +90,25 @@ class _CompanyScreenState extends State<CompanyScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Company",
+          "Company List",
           style: TextStyle(
             color: Colors.white,
             letterSpacing: 1.5,
             fontSize: 25,
           ),
         ),
-        backgroundColor: Colors.blueAccent,
+        backgroundColor: const Color.fromARGB(255, 43, 114, 235),
       ),
       floatingActionButton: FloatingActionButton(
         child: Icon(Icons.add, color: Colors.black,),
-        onPressed: () {
-          Navigator.push(context, MaterialPageRoute(builder: (context) => CreateCompany()));
+        onPressed: () async {
+          final result = await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => CreateCompany()),
+          );
+          if (result == true) {
+            getAllCompany();
+          }
         },
       ),
       body: ListView.builder(
@@ -111,7 +137,7 @@ class _CompanyScreenState extends State<CompanyScreen> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(100),
                         child: Image.network(
-                          logo,
+                          logo ?? '',
                           width: 50,
                           height: 50,
                           fit: BoxFit.cover,
@@ -126,7 +152,7 @@ class _CompanyScreenState extends State<CompanyScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              name,
+                              name ?? '',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -134,10 +160,10 @@ class _CompanyScreenState extends State<CompanyScreen> {
                               overflow: TextOverflow.ellipsis,
                             ),
                             SizedBox(height: 4),
-                            Text(phoneNumber, style: TextStyle(fontSize: 14)),
+                            Text(phoneNumber ?? '', style: TextStyle(fontSize: 14)),
                             SizedBox(height: 4),
                             Text(
-                              address,
+                              address ?? '',
                               style: TextStyle(fontSize: 12),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -157,7 +183,11 @@ class _CompanyScreenState extends State<CompanyScreen> {
                     ),
                     IconButton(
                       icon: Icon(Icons.delete, color: Colors.red),
-                      onPressed: () => _deleteCompany(company),
+                      onPressed: () {
+                        if (company.id != null) {
+                          _deleteCompany(company);
+                        }
+                      },
                     ),
                   ],
                 ),
